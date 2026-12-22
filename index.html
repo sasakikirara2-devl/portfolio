@@ -62,9 +62,9 @@ figure img{display:block;width:100%;height:auto;max-height:92vh;object-fit:conta
 
 <section id="backgrounds">
 <h2>Animation backgrounds</h2>
-<p class="intro">Official videos on YouTube. Choose a time to go to a background I painted. The video pauses there.</p>
+<p class="intro">Official videos on YouTube. Choose a time to see the backgrounds I painted. The video stops at the end of that part.</p>
 
-<article class="short" data-video="nMgdgv37yLM" data-times="1@1.5 39@39.3 81@81.6 127@127.3">
+<article class="short" data-video="nMgdgv37yLM" data-times="1-39~2-39.4 81-127~81.6-127.4">
 <div class="video"><iframe title="Journal with Witch, episode 6 clip" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
 <h3 translate="no">Journal with Witch, episode 6 clip</h3>
 <p>I painted the backgrounds of the apartment rooms in this clip.</p>
@@ -90,7 +90,8 @@ figure img{display:block;width:100%;height:auto;max-height:92vh;object-fit:conta
 
 <script>
 // Each article: data-video = YouTube id, data-times = seconds ("29-31" is a range,
-// "11-12@11.8" stops on the frame at 11.8), data-show = frame to show when the page opens.
+// "11-12@11.8" stops on the frame at 11.8,
+// "1-39~2-39.4" shows 0:01–0:39 but plays from 2 to 39.4), data-show = frame to show when the page opens.
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const items = [...document.querySelectorAll('article')].map((el, i) => {
   const id = el.dataset.video, frame = el.querySelector('iframe');
@@ -104,10 +105,11 @@ const items = [...document.querySelectorAll('article')].map((el, i) => {
     const row = document.createElement('div');
     row.className = 'times';
     for (const t of el.dataset.times.split(' ')) {
-      const [range, still] = t.split('@');
+      const [label, exact] = t.split('~'), [range, still] = label.split('@');
       const [from, to = from] = range.split('-').map(Number);
+      const [start, stop] = exact ? exact.split('-').map(Number) : [from, to + 0.9];
       const a = document.createElement('a');
-      a.href = `https://youtu.be/${id}?t=${from}`;   // works even if the player does not
+      a.href = `https://youtu.be/${id}?t=${Math.floor(start)}`;   // works even if the player does not
       a.textContent = from === to ? clock(from) : clock(from) + '–' + clock(to);
       a.onclick = e => {
         if (!item.ready) return;
@@ -118,9 +120,9 @@ const items = [...document.querySelectorAll('article')].map((el, i) => {
         a.setAttribute('aria-current', 'true');
         if (still) { showFrame(item, Number(still)); return; }
         item.hold = null;
-        item.end = to + 0.9;
+        item.end = stop;
         item.player.mute();
-        item.player.seekTo(from, true);
+        item.player.seekTo(start, true);
         item.player.playVideo();
         item.jumped = Date.now();
       };
