@@ -24,6 +24,8 @@ figure img{display:block;width:100%;height:auto;max-height:92vh;object-fit:conta
 .intro{margin:-8px 0 24px}
 .video{position:relative;aspect-ratio:16/9;background:#000}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.short .video{aspect-ratio:9/16;width:100%;max-width:400px}
+@media(min-width:760px){.short{display:grid;grid-template-columns:400px 1fr;column-gap:32px;align-content:start}.short .video{grid-row:1/6}.short h3{margin-top:0}.short .out{justify-self:start}}
 .times{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .times a,.times button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#212a36;color:#e9edf2;font:inherit;text-decoration:none;cursor:pointer}
 .times a:hover,.times button:hover{background:#303c4c}
@@ -62,7 +64,7 @@ figure img{display:block;width:100%;height:auto;max-height:92vh;object-fit:conta
 <h2>Animation backgrounds</h2>
 <p class="intro">Official videos on YouTube. Choose a time to go to a background I painted. The video pauses there.</p>
 
-<article data-video="nMgdgv37yLM">
+<article class="short" data-video="nMgdgv37yLM" data-times="1@1.5 39@39.3 81@81.6 127@127.3">
 <div class="video"><iframe title="Journal with Witch, episode 6 clip" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
 <h3 translate="no">Journal with Witch, episode 6 clip</h3>
 <p>I painted the backgrounds of the apartment rooms in this clip.</p>
