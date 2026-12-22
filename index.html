@@ -35,7 +35,7 @@ figure img{display:block;width:100%;height:auto;max-height:92vh;object-fit:conta
 <body>
 <main>
 <header>
-<h1>Kirara Sasaki</h1>
+<h1 translate="no">Kirara Sasaki</h1>
 <p>Painter and background artist, Japan</p>
 <nav><a href="#paintings">Paintings</a><a href="#backgrounds">Animation backgrounds</a></nav>
 </header>
@@ -44,14 +44,14 @@ figure img{display:block;width:100%;height:auto;max-height:92vh;object-fit:conta
 <h2>Paintings</h2>
 <figure id="bear">
 <img src="bear.jpg" width="1304" height="1000" alt="Dark painting of a street at night. One street lamp lights the road beside old buildings.">
-<figcaption><h3>The Night with a Bear</h3>
+<figcaption><h3 translate="no">The Night with a Bear</h3>
 <p>December 2025. 500 × 652 mm</p>
 <p>Aluminium panel, clear acrylic panel, primer for metal and glass, translucent ground, crystal gel medium, acrylic paint</p>
 <p>Light source: exhibition spotlight reflected on the aluminium panel</p></figcaption>
 </figure>
 <figure id="way-home">
 <img src="way.jpg" width="1132" height="1378" alt="Painting of a building at night with bright windows under a dark sky with blue, green and purple clouds.">
-<figcaption><h3>The Way Home at Night</h3>
+<figcaption><h3 translate="no">The Way Home at Night</h3>
 <p>July 2022. 727 × 606 mm</p>
 <p>Translucent milky-white acrylic panel, acrylic paint, oil paint</p>
 <p>Light source: LED strip lights</p></figcaption>
@@ -64,34 +64,35 @@ figure img{display:block;width:100%;height:auto;max-height:92vh;object-fit:conta
 
 <article data-video="nMgdgv37yLM">
 <div class="video"><iframe title="Journal with Witch, episode 6 clip" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-<h3>Journal with Witch, episode 6 clip</h3>
+<h3 translate="no">Journal with Witch, episode 6 clip</h3>
 <p>I painted the backgrounds of the apartment rooms in this clip.</p>
 </article>
 
-<article data-video="bFi74B3n80o" data-times="11 12">
+<article data-video="bFi74B3n80o" data-times="11-12@11.8" data-show="11.8">
 <div class="video"><iframe title="Fuun kara no Saikyō Otoko, image PV" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-<h3>Fuun kara no Saikyō Otoko, image PV</h3>
+<h3 translate="no">Fuun kara no Saikyō Otoko, image PV</h3>
 <p>Night interior in a fantasy world</p>
 </article>
 
 <article data-video="Cbm6m_WfmqI" data-times="29-31 49-50 60 73-75 82">
 <div class="video"><iframe title="Journal with Witch, official trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-<h3>Journal with Witch, official trailer</h3>
+<h3 translate="no">Journal with Witch, official trailer</h3>
 </article>
 
 <article data-video="FwaN0d9U2gI" data-times="28 34 48 51 56 57 65">
 <div class="video"><iframe title="Aoashi, season 2 main PV" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-<h3>Aoashi, season 2 main PV</h3>
+<h3 translate="no">Aoashi, season 2 main PV</h3>
 </article>
 </section>
 </main>
 
 <script>
-// Each article: data-video = YouTube id, data-times = seconds ("29-31" is a range).
+// Each article: data-video = YouTube id, data-times = seconds ("29-31" is a range,
+// "11-12@11.8" stops on the frame at 11.8), data-show = frame to show when the page opens.
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const items = [...document.querySelectorAll('article')].map((el, i) => {
   const id = el.dataset.video, frame = el.querySelector('iframe');
-  const item = { el, id, frame, player: null, ready: false, end: null };
+  const item = { el, id, frame, player: null, ready: false, end: null, hold: null };
   frame.id = 'video' + i;
   const q = new URLSearchParams({ enablejsapi: 1, playsinline: 1, rel: 0 });
   if (location.protocol.startsWith('http')) q.set('origin', location.origin);
@@ -101,22 +102,25 @@ const items = [...document.querySelectorAll('article')].map((el, i) => {
     const row = document.createElement('div');
     row.className = 'times';
     for (const t of el.dataset.times.split(' ')) {
-      const [from, to = from] = t.split('-').map(Number);
+      const [range, still] = t.split('@');
+      const [from, to = from] = range.split('-').map(Number);
       const a = document.createElement('a');
       a.href = `https://youtu.be/${id}?t=${from}`;   // works even if the player does not
       a.textContent = from === to ? clock(from) : clock(from) + '–' + clock(to);
       a.onclick = e => {
         if (!item.ready) return;
         e.preventDefault();
+        el.querySelector('.video').scrollIntoView({ block: 'nearest' });
         items.forEach(o => o !== item && o.ready && o.player.pauseVideo());
         row.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current'));
         a.setAttribute('aria-current', 'true');
+        if (still) { showFrame(item, Number(still)); return; }
+        item.hold = null;
         item.end = to + 0.9;
         item.player.mute();
         item.player.seekTo(from, true);
         item.player.playVideo();
         item.jumped = Date.now();
-        el.querySelector('.video').scrollIntoView({ block: 'nearest' });
       };
       row.append(a);
     }
@@ -124,7 +128,7 @@ const items = [...document.querySelectorAll('article')].map((el, i) => {
     b.type = 'button'; b.textContent = 'Play / pause';
     b.onclick = () => {
       if (!item.ready) return;
-      item.end = null;
+      item.end = item.hold = null;
       item.player.getPlayerState() === 1 ? item.player.pauseVideo() : item.player.playVideo();
     };
     row.append(b);
@@ -135,19 +139,41 @@ const items = [...document.querySelectorAll('article')].map((el, i) => {
   el.append(out);
   return item;
 });
+// Go to one frame and stay on it.
+function showFrame(item, time) {
+  item.end = null;
+  item.hold = { time, until: Date.now() + 8000 };
+  item.player.mute();
+  item.player.seekTo(time, true);
+  item.player.playVideo();
+}
 function onYouTubeIframeAPIReady() {
   for (const item of items) item.player = new YT.Player(item.frame.id, {
-    events: { onReady: () => { item.ready = true; }, onError: () => { item.ready = false; } }
+    events: { onReady: () => {
+      item.ready = true;
+      if (item.el.dataset.show) showFrame(item, Number(item.el.dataset.show));
+    }, onError: () => { item.ready = false; } }
   });
 }
 // Pause when the chosen background ends.
 setInterval(() => {
   for (const item of items) {
+    if (item.ready && item.hold) {
+      const h = item.hold, t = item.player.getCurrentTime();
+      if (Date.now() > h.until) item.hold = null;
+      else if (item.player.getPlayerState() === 1 && t >= h.time - 0.05 && t < h.time + 1.5) {
+        item.hold = null;
+        item.player.pauseVideo();
+        item.player.seekTo(h.time, true);
+        item.player.unMute();
+      }
+      continue;
+    }
     if (!item.ready || item.end === null || Date.now() - item.jumped < 400) continue;
     const t = item.player.getCurrentTime();
     if (t >= item.end && t < item.end + 2) { item.player.pauseVideo(); item.end = null; }
   }
-}, 100);
+}, 50);
 </script>
 <script src="https://www.youtube.com/iframe_api" async></script>
 </body>
